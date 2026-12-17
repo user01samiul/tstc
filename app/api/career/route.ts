@@ -85,6 +85,8 @@ export async function POST(request: Request) {
 
     await notifyAdmins({
       formType: "career",
+      // Employment applications go to Operations, not the general admins.
+      recipients: ["Operations@tstc.com.au"],
       subject: `New Career Application from ${firstName} ${familyName}`,
       html: buildAdminEmail(
         "New Career Application",

@@ -4,8 +4,9 @@
 // with `emailSubject` / `emailBody`. Only the admin is emailed — never the
 // person who submitted the form.
 
-// Every website form notification goes to these admins (client request,
-// Dec 2026). Each address gets its own workflow run.
+// Website form notifications go to these admins (client request, Dec 2026),
+// except the career form, which sends to Operations (see app/api/career).
+// Each address gets its own workflow run.
 export const ADMIN_RECIPIENTS = ["Taj@tstc.com.au", "Saadat@tstc.com.au"];
 
 type Submitter = {
