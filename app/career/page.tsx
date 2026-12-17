@@ -6,6 +6,10 @@ import { useRef, useState } from "react";
 import { FaHardHat, FaPhoneAlt, FaRoad, FaTrafficLight } from "react-icons/fa";
 import AnimatedSection from "../components/AnimatedSection";
 
+// Vercel rejects request bodies over 4.5 MB; keep a margin for the form fields.
+const MAX_UPLOAD_MB = 4;
+const MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024;
+
 interface FormData {
   firstName: string;
   familyName: string;
@@ -39,6 +43,7 @@ const JobOpportunities = () => {
 
   const [formData, setFormData] = useState<FormData>(initialFormData);
   const [isLoading, setIsLoading] = useState(false);
+  const [fileError, setFileError] = useState<string | null>(null);
   const [submitStatus, setSubmitStatus] = useState<"success" | "error" | null>(
     null,
   );
@@ -75,6 +80,7 @@ const JobOpportunities = () => {
     e.preventDefault();
     setIsLoading(true);
     setSubmitStatus(null);
+    setFileError(null);
 
     const submitData = new FormData();
     submitData.append("firstName", formData.firstName);
@@ -95,7 +101,16 @@ const JobOpportunities = () => {
     );
 
     if (fileRef.current && fileRef.current.files) {
-      for (let file of fileRef.current.files) {
+      const files = Array.from(fileRef.current.files);
+      const totalSize = files.reduce((sum, f) => sum + f.size, 0);
+      if (totalSize > MAX_UPLOAD_BYTES) {
+        setFileError(
+          `Your files add up to ${(totalSize / 1024 / 1024).toFixed(1)} MB. Please keep uploads under ${MAX_UPLOAD_MB} MB in total, or email larger documents to hr@tstc.com.au.`,
+        );
+        setIsLoading(false);
+        return;
+      }
+      for (const file of files) {
         submitData.append("files", file);
       }
     }
@@ -105,6 +120,14 @@ const JobOpportunities = () => {
         method: "POST",
         body: submitData,
       });
+
+      if (response.status === 413) {
+        setFileError(
+          `Your files are too large to send. Please keep uploads under ${MAX_UPLOAD_MB} MB in total, or email them to hr@tstc.com.au.`,
+        );
+        setSubmitStatus("error");
+        return;
+      }
 
       if (response.ok) {
         setSubmitStatus("success");
@@ -450,8 +473,24 @@ const JobOpportunities = () => {
                   type="file"
                   multiple
                   ref={fileRef}
+                  accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.heic,.webp"
+                  onChange={(e) => {
+                    const files = Array.from(e.target.files ?? []);
+                    const total = files.reduce((sum, f) => sum + f.size, 0);
+                    setFileError(
+                      total > MAX_UPLOAD_BYTES
+                        ? `Selected files add up to ${(total / 1024 / 1024).toFixed(1)} MB. Please keep uploads under ${MAX_UPLOAD_MB} MB in total.`
+                        : null,
+                    );
+                  }}
                   className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-btn focus:border-transparent"
                 />
+                <p className="mt-2 text-xs text-gray-500">
+                  PDF, Word or image files, up to {MAX_UPLOAD_MB} MB in total.
+                </p>
+                {fileError && (
+                  <p className="mt-2 text-sm text-red-700">{fileError}</p>
+                )}
               </div>
 
               <div className="bg-gray-50 rounded-lg p-6 space-y-6">

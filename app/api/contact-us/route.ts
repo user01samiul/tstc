@@ -3,10 +3,13 @@ import nodemailer from "nodemailer";
 
 export async function POST(request: Request) {
   try {
-    const { name, phone, email, service, message } = await request.json();
+    const body = await request.json();
+    const { name, phone, email, service } = body;
+    // Message is optional on the form
+    const message = body.message?.trim() || "(no message)";
 
     // Validate input
-    if (!name || !phone || !email || !service || !message) {
+    if (!name || !phone || !email || !service) {
       return NextResponse.json(
         { error: "All fields are required" },
         { status: 400 }
