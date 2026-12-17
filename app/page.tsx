@@ -65,13 +65,12 @@ export const metadata = {
 import ClientsSection from "@/components/ClientsSection";
 // import FleetSection from "@/components/FleetSection";
 import StatsSection from "@/components/StatsSection";
-import TestimonialsSection from "@/components/TestimonialsSection";
+// import TestimonialsSection from "@/components/TestimonialsSection";
 import WeAreSection from "@/components/WeAreSection";
 import AnimatedSection from "./components/AnimatedSection";
 import CareerCTA from "./components/CareerCTA";
-import CTA from "./components/CTA";
+// import CTA from "./components/CTA";
 import Experience from "./components/Experience";
-import FAQs from "./components/FAQs";
 import Features from "./components/Features";
 import Hero from "./components/Hero";
 import HomeTracker from "./components/HomeTracker";
@@ -97,9 +96,10 @@ export default function Home() {
         <FleetSection />
       </AnimatedSection> */}
 
-      <AnimatedSection direction="left">
+      {/* Hidden: "Providing Services to Industrial Sectors and Government Divisions" + Client Testimonials */}
+      {/* <AnimatedSection direction="left">
         <TestimonialsSection />
-      </AnimatedSection>
+      </AnimatedSection> */}
 
       {/* <AnimatedSection direction="right">
         <Solutions />
@@ -111,17 +111,14 @@ export default function Home() {
         <Testimonials />
       </AnimatedSection> */}
 
-      <AnimatedSection direction="left">
-        <FAQs />
-      </AnimatedSection>
-
       <AnimatedSection direction="right">
         <CareerCTA />
       </AnimatedSection>
 
-      <AnimatedSection direction="left">
+      {/* Hidden: "Request Aboriginal Engagement Strategy" + "Request Capability Statement" cards */}
+      {/* <AnimatedSection direction="left">
         <CTA />
-      </AnimatedSection>
+      </AnimatedSection> */}
     </div>
   );
 }

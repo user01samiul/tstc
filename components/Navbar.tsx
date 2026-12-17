@@ -328,16 +328,15 @@ const Navbar = () => {
                           24 Hour Response
                         </Link>
                         <Link
-                          href="/services/team-leaders"
+                          href="/fleet"
                           className={`block px-3 py-2 text-sm rounded-lg transition-all duration-200 ${
-                            isActive("/services/team-leaders")
+                            pathname === "/fleet"
                               ? "bg-btn/10 text-btn font-semibold"
                               : "text-gray-700 hover:bg-btn/10 hover:text-btn"
                           }`}
                         >
-                          Team Leaders
+                          Our Fleet
                         </Link>
-                        {/* Temporarily hidden - restore to re-enable TMA Operators link
                         <Link
                           href="/services/tma-operators"
                           className={`block px-3 py-2 text-sm rounded-lg transition-all duration-200 ${
@@ -348,7 +347,6 @@ const Navbar = () => {
                         >
                           TMA Operators
                         </Link>
-                        */}
                       </div>
                     </div>
 
@@ -713,7 +711,7 @@ const Navbar = () => {
                           [
                             "/services/accredited-tc",
                             "/services/24-hour-response",
-                            "/services/team-leaders",
+                            "/fleet",
                             "/services/tma-operators",
                           ].some((path) => isActive(path))
                             ? "bg-btn/10 text-btn"
@@ -754,17 +752,16 @@ const Navbar = () => {
                             24 Hour Response
                           </Link>
                           <Link
-                            href="/services/team-leaders"
+                            href="/fleet"
                             onClick={toggleMobileMenu}
                             className={`block px-4 py-2 text-sm rounded-lg transition-colors ${
-                              isActive("/services/team-leaders")
+                              pathname === "/fleet"
                                 ? "bg-btn/10 text-btn font-semibold"
                                 : "hover:bg-btn/5 hover:text-btn"
                             }`}
                           >
-                            Team Leaders
+                            Our Fleet
                           </Link>
-                          {/* Temporarily hidden - restore to re-enable TMA Operators link
                           <Link
                             href="/services/tma-operators"
                             onClick={toggleMobileMenu}
@@ -776,7 +773,6 @@ const Navbar = () => {
                           >
                             TMA Operators
                           </Link>
-                          */}
                         </div>
                       )}
                     </div>

@@ -24,36 +24,12 @@ const projectSlides = [
 
 export default function Features() {
   const features = [
-    {
-      title: "Accredited Traffic Controllers",
-      description:
-        "Professional traffic controllers certified by TfNSW, ensuring compliance and safety on every project.",
-    },
-    {
-      title: "Equipment Hire",
-      description:
-        "Comprehensive range of traffic management equipment available for hire, including signs, barriers, and VMS boards.",
-    },
-    {
-      title: "TMP/ TGS/ TCP",
-      description:
-        "Fully compliant Traffic Management Plans, Traffic Guidance Schemes, and Traffic Control Plans tailored to your project.",
-    },
-    {
-      title: "Council Permit Applications",
-      description:
-        "Expert assistance with council permit applications, ensuring all documentation meets local authority requirements.",
-    },
-    {
-      title: "Event Management",
-      description:
-        "Comprehensive traffic management solutions for events of all sizes, ensuring smooth flow and participant safety.",
-    },
-    {
-      title: "Signage Installation",
-      description:
-        "Professional installation and maintenance of traffic signs, ensuring visibility and compliance with Australian standards.",
-    },
+    "Accredited Traffic Controllers",
+    "Equipment Hire",
+    "TMP/ TGS/ TCP",
+    "Council Permit Applications",
+    "Event Management",
+    "Signage Installation",
   ];
 
   const [activeSlides, setActiveSlides] = useState([0, 1]);
@@ -114,23 +90,13 @@ export default function Features() {
 
             {/* Features Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-12 gap-y-10">
-              {features.map((feature, index) => (
-                <div key={index} className="space-y-3 animate-element">
+              {features.map((title) => (
+                <div key={title} className="space-y-3 animate-element">
                   {/* Horizontal Line */}
                   <div className="w-12 h-px bg-black"></div>
 
                   {/* Title */}
-                  <h3 className="text-xl font-semibold text-btn">
-                    {feature.title}
-                  </h3>
-
-                  {/* Description */}
-                  <p
-                    className="text-base leading-relaxed"
-                    style={{ color: "#8E8E95" }}
-                  >
-                    {feature.description}
-                  </p>
+                  <h3 className="text-xl font-semibold text-btn">{title}</h3>
                 </div>
               ))}
             </div>

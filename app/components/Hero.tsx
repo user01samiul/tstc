@@ -51,7 +51,7 @@ export default function Hero() {
                 href="/contact"
                 className="px-8 py-4 bg-pink text-white rounded-full hover:bg-pink-fade transition-all font-semibold text-base text-center cursor-pointer"
               >
-                Contact Us Today
+                Request a Quote
               </Link>
               <Link
                 href="/services"
@@ -116,7 +116,7 @@ export default function Hero() {
                   href="/contact"
                   className="px-6 md:px-8 py-3 md:py-4 bg-pink text-white rounded-full hover:bg-pink-fade transition-all font-semibold text-base md:text-lg text-center cursor-pointer whitespace-nowrap"
                 >
-                  Contact Us Today
+                  Request a Quote
                 </Link>
                 <Link
                   href="/services"

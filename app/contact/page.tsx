@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { FaEnvelope, FaMapMarkerAlt, FaPhoneAlt } from "react-icons/fa";
 import AnimatedSection from "../components/AnimatedSection";
+import FAQs from "../components/FAQs";
 
 interface FormData {
   name: string;
@@ -314,8 +315,8 @@ const ContactUs = () => {
                     Office Location
                   </h3>
                   <p className="text-base" style={{ color: "#8E8E95" }}>
-                    9 Epic PI, <br />
-                    Villawood NSW 2163
+                    1/94 Bryant Street, <br />
+                    Padstow NSW 2211
                   </p>
                 </div>
               </div>
@@ -324,6 +325,10 @@ const ContactUs = () => {
         </section>
       </AnimatedSection>
 
+      {/* FAQ Section */}
+      <AnimatedSection direction="left">
+        <FAQs />
+      </AnimatedSection>
     </div>
   );
 };

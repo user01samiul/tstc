@@ -4,29 +4,6 @@ import Link from "next/link";
 import { FaArrowRight, FaPhone } from "react-icons/fa";
 
 const WeAreSection = () => {
-  const coreValues = [
-    {
-      title: "Safety First",
-      description:
-        "Every decision we make prioritizes the safety of road users, workers, and the community.",
-    },
-    {
-      title: "Professional Excellence",
-      description:
-        "Our team maintains the highest standards through continuous training and development.",
-    },
-    {
-      title: "Reliable Service",
-      description:
-        "24/7 availability with rapid response times for emergency traffic management needs.",
-    },
-    {
-      title: "Local Expertise",
-      description:
-        "Over 10 years serving NSW with deep knowledge of local regulations and requirements.",
-    },
-  ];
-
   const emergencyContent = {
     title: "24/7 Emergency Response",
     description:
@@ -103,27 +80,6 @@ const WeAreSection = () => {
               />
             </div>
           </div>
-        </div>
-
-        {/* Core Values Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-20">
-          {coreValues.map((value, index) => (
-            <div
-              key={index}
-              className="bg-white p-6 rounded-xl border border-gray-200 hover:border-btn/40 hover:shadow-lg transition-all duration-300 group"
-            >
-              <div className="w-10 h-1 bg-btn mb-4 group-hover:w-16 transition-all duration-300"></div>
-              <h3 className="text-xl font-bold text-gray-900 mb-3">
-                {value.title}
-              </h3>
-              <p
-                className="text-sm leading-relaxed"
-                style={{ color: "#8E8E95" }}
-              >
-                {value.description}
-              </p>
-            </div>
-          ))}
         </div>
 
         {/* Emergency CTA Banner */}

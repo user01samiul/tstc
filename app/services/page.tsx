@@ -9,6 +9,7 @@ import {
   FaClock,
   FaDraftingCompass,
   FaFileAlt,
+  FaFileSignature,
   FaHardHat,
   FaPhoneAlt,
   FaRoad,
@@ -48,6 +49,12 @@ const engineeringServices = [
     name: "Event Management Plans",
     desc: "Traffic and crowd management plans for events, including road closures, detours, and stakeholder coordination.",
     href: "/services/event-management-plans",
+  },
+  {
+    icon: FaFileSignature,
+    name: "Permit Applications",
+    desc: "End-to-end permit management, including TfNSW ROLs, council permits, STA bus approvals, and emergency approvals.",
+    href: "/services/permit-application",
   },
 ];
 

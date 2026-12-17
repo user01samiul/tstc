@@ -96,9 +96,9 @@ const FloatingContactButton = () => {
                     Office Location
                   </h4>
                   <p className="text-sm" style={{ color: "#8E8E95" }}>
-                    9 Epic PI,
+                    1/94 Bryant Street,
                     <br />
-                    Villawood NSW 2163
+                    Padstow NSW 2211
                   </p>
                 </div>
               </div>
