@@ -85,7 +85,6 @@ export async function POST(request: Request) {
 
     await notifyAdmins({
       formType: "career",
-      recipients: process.env.CAREER_RECIPIENT || "hr@tstc.com.au",
       subject: `New Career Application from ${firstName} ${familyName}`,
       html: buildAdminEmail(
         "New Career Application",

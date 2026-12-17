@@ -4,6 +4,10 @@
 // with `emailSubject` / `emailBody`. Only the admin is emailed — never the
 // person who submitted the form.
 
+// Every website form notification goes to these admins (client request,
+// Dec 2026). Each address gets its own workflow run.
+export const ADMIN_RECIPIENTS = ["Taj@tstc.com.au", "Saadat@tstc.com.au"];
+
 type Submitter = {
   firstName?: string;
   lastName?: string;
@@ -13,8 +17,8 @@ type Submitter = {
 
 type NotifyOptions = {
   formType: string;
-  /** Comma-separated env value or list of admin addresses. */
-  recipients: string | string[];
+  /** Admin addresses; defaults to ADMIN_RECIPIENTS. */
+  recipients?: string | string[];
   subject: string;
   /** HTML body of the admin email. */
   html: string;
@@ -63,7 +67,7 @@ ${extraHtml}
 
 export async function notifyAdmins({
   formType,
-  recipients,
+  recipients = ADMIN_RECIPIENTS,
   subject,
   html,
   submitter,

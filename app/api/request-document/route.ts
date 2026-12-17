@@ -40,9 +40,6 @@ export async function POST(request: Request) {
 
     await notifyAdmins({
       formType: "request-document",
-      recipients:
-        process.env.REQUEST_DOCUMENT_RECIPIENTS ||
-        "Taj@tstc.com.au,Saadat@tstc.com.au",
       subject: meta.subject,
       html: buildAdminEmail(
         meta.subject,

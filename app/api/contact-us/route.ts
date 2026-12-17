@@ -17,7 +17,6 @@ export async function POST(request: Request) {
 
     await notifyAdmins({
       formType: "contact-us",
-      recipients: process.env.CONTACT_US_RECIPIENT || "HR@tstc.com.au",
       subject: `New Website Enquiry from ${name}`,
       html: buildAdminEmail(
         "New Contact Form Submission",
