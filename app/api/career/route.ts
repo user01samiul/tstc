@@ -1,5 +1,50 @@
 import { NextResponse } from "next/server";
-import nodemailer from "nodemailer";
+import { put } from "@vercel/blob";
+import { buildAdminEmail, escapeHtml, notifyAdmins } from "@/lib/ghl";
+
+type StoredFile = { name: string; url?: string };
+
+// Uploads the applicant's files to Vercel Blob so the admin email can link to
+// them (GHL emails can't carry attachments sent from the website).
+async function storeFiles(files: File[], applicant: string): Promise<StoredFile[]> {
+  const real = files.filter((f) => f && typeof f !== "string" && f.size > 0);
+  if (real.length === 0) return [];
+
+  if (!process.env.BLOB_READ_WRITE_TOKEN) {
+    console.error("BLOB_READ_WRITE_TOKEN is not set; career files not stored");
+    return real.map((f) => ({ name: f.name }));
+  }
+
+  const folder = applicant.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40);
+  return Promise.all(
+    real.map(async (file) => {
+      try {
+        const safeName = file.name.replace(/[^\w.\-]+/g, "_");
+        const blob = await put(`career-applications/${folder}/${safeName}`, file, {
+          access: "public",
+          addRandomSuffix: true,
+          contentType: file.type || undefined,
+        });
+        return { name: file.name, url: blob.url };
+      } catch (err) {
+        console.error(`Failed to store career file ${file.name}:`, err);
+        return { name: file.name };
+      }
+    })
+  );
+}
+
+function filesHtml(stored: StoredFile[]): string {
+  if (stored.length === 0) return "";
+  const items = stored
+    .map((f) =>
+      f.url
+        ? `<li style="margin:4px 0;"><a href="${escapeHtml(f.url)}" style="color:#1d4ed8;">${escapeHtml(f.name)}</a></li>`
+        : `<li style="margin:4px 0;color:#b91c1c;">${escapeHtml(f.name)} (upload failed, please ask the applicant to email it)</li>`
+    )
+    .join("");
+  return `<h3 style="color:#1a202c;margin:24px 0 8px;font-size:16px;">Attached documents</h3><ul style="padding-left:20px;margin:0;">${items}</ul>`;
+}
 
 export async function POST(request: Request) {
   try {
@@ -19,7 +64,6 @@ export async function POST(request: Request) {
     const qualifications = formData.getAll("qualifications[]") as string[];
     const files = formData.getAll("files") as File[];
 
-    // Validate input
     if (
       !firstName ||
       !familyName ||
@@ -37,81 +81,40 @@ export async function POST(request: Request) {
       );
     }
 
-    // Prepare attachments
-    const attachments = await Promise.all(
-      files.map(async (file) => ({
-        filename: file.name,
-        content: Buffer.from(await file.arrayBuffer()),
-      }))
-    );
+    const stored = await storeFiles(files, `${firstName}-${familyName}`);
 
-    // Create Nodemailer transporter (Hostinger SMTP)
-    const transporter = nodemailer.createTransport({
-      host: "smtp.hostinger.com",
-      port: 465,
-      secure: true,
-      auth: {
-        user: process.env.HOSTINGER_USER,
-        pass: process.env.HOSTINGER_PASSWORD,
-      },
-    });
-
-    // Email options for admin
-    const mailOptions = {
-      from: process.env.HOSTINGER_USER,
-      to: process.env.CAREER_RECIPIENT || "hr@tstc.com.au",
+    await notifyAdmins({
+      formType: "career",
+      recipients: process.env.CAREER_RECIPIENT || "hr@tstc.com.au",
       subject: `New Career Application from ${firstName} ${familyName}`,
-      text: `First Name: ${firstName}\nFamily Name: ${familyName}\nPhone: ${phoneNumber}\nEmail: ${email}\nStreet Address: ${streetAddress}\nSuburb: ${suburb}\nMessage: ${message}\nCan Drive Manual: ${canDriveManual}\nHas Own Vehicle: ${hasOwnVehicle}\nShift Preference: ${shiftPreference}\nDays Available: ${daysAvailable.join(", ")}\nQualifications: ${qualifications.join(", ")}`,
-      html: `
-        <div style="font-family: 'Segoe UI', Arial, sans-serif; background: #f7f7f9; padding: 32px; border-radius: 12px; max-width: 520px; margin: auto; box-shadow: 0 2px 12px rgba(0,0,0,0.07);">
-          <h2 style="color: #1a202c; margin-bottom: 16px;">New Career Application</h2>
-          <table style="width: 100%; border-collapse: collapse;">
-            <tr><td style="padding: 8px 0; color: #555;"><strong>First Name:</strong></td><td style="padding: 8px 0; color: #222;">${firstName}</td></tr>
-            <tr><td style="padding: 8px 0; color: #555;"><strong>Family Name:</strong></td><td style="padding: 8px 0; color: #222;">${familyName}</td></tr>
-            <tr><td style="padding: 8px 0; color: #555;"><strong>Phone:</strong></td><td style="padding: 8px 0; color: #222;">${phoneNumber}</td></tr>
-            <tr><td style="padding: 8px 0; color: #555;"><strong>Email:</strong></td><td style="padding: 8px 0; color: #222;">${email}</td></tr>
-            <tr><td style="padding: 8px 0; color: #555;"><strong>Street Address:</strong></td><td style="padding: 8px 0; color: #222;">${streetAddress}</td></tr>
-            <tr><td style="padding: 8px 0; color: #555;"><strong>Suburb:</strong></td><td style="padding: 8px 0; color: #222;">${suburb}</td></tr>
-            <tr><td style="padding: 8px 0; color: #555;"><strong>Message:</strong></td><td style="padding: 8px 0; color: #222;">${message}</td></tr>
-            <tr><td style="padding: 8px 0; color: #555;"><strong>Can Drive Manual:</strong></td><td style="padding: 8px 0; color: #222;">${canDriveManual}</td></tr>
-            <tr><td style="padding: 8px 0; color: #555;"><strong>Has Own Vehicle:</strong></td><td style="padding: 8px 0; color: #222;">${hasOwnVehicle}</td></tr>
-            <tr><td style="padding: 8px 0; color: #555;"><strong>Shift Preference:</strong></td><td style="padding: 8px 0; color: #222;">${shiftPreference}</td></tr>
-            <tr><td style="padding: 8px 0; color: #555;"><strong>Days Available:</strong></td><td style="padding: 8px 0; color: #222;">${daysAvailable.join(", ")}</td></tr>
-            <tr><td style="padding: 8px 0; color: #555;"><strong>Qualifications:</strong></td><td style="padding: 8px 0; color: #222;">${qualifications.join(", ")}</td></tr>
-          </table>
-          <div style="margin-top: 32px; font-size: 13px; color: #888;">This application was sent via the T&S Traffic Solutions website career form.</div>
-        </div>
-      `,
-      attachments,
-    };
-
-    // Email options for user confirmation
-    const userMailOptions = {
-      from: process.env.HOSTINGER_USER,
-      to: email,
-      subject: "Thank you for applying to T&S Traffic Solutions!",
-      text: `Dear ${firstName},\n\nThank you for submitting your application to T&S Traffic Solutions. We have received your details and our team will review it soon.\n\nBest regards,\nT&S Traffic Solutions Team`,
-      html: `
-        <div style="font-family: 'Segoe UI', Arial, sans-serif; background: #f7f7f9; padding: 32px; border-radius: 12px; max-width: 520px; margin: auto; box-shadow: 0 2px 12px rgba(0,0,0,0.07);">
-          <h2 style="color: #1a202c; margin-bottom: 18px;">Thank you for applying to T&S Traffic Solutions!</h2>
-          <p style="font-size: 16px; color: #222;">Dear ${firstName},</p>
-          <p style="font-size: 15px; color: #444; margin: 18px 0 0 0;">Thank you for submitting your application to <strong>T&S Traffic Solutions</strong>.<br>We have received your details and our team will review it soon.</p>
-          <div style="margin-top: 32px; font-size: 15px; color: #222;">Best regards,<br><span style="color: #1a202c; font-weight: 500;">T&S Traffic Solutions Team</span></div>
-        </div>
-      `,
-    };
-
-    // Send admin email
-    await transporter.sendMail(mailOptions);
-    // Send confirmation email to user
-    await transporter.sendMail(userMailOptions);
+      html: buildAdminEmail(
+        "New Career Application",
+        [
+          ["First Name", firstName],
+          ["Family Name", familyName],
+          ["Phone", phoneNumber],
+          ["Email", email],
+          ["Street Address", streetAddress],
+          ["Suburb", suburb],
+          ["Message", message],
+          ["Can Drive Manual", canDriveManual],
+          ["Has Own Vehicle", hasOwnVehicle],
+          ["Shift Preference", shiftPreference],
+          ["Days Available", daysAvailable.join(", ")],
+          ["Qualifications", qualifications.join(", ")],
+        ],
+        "Sent via the T&S Traffic Solutions website career form.",
+        filesHtml(stored)
+      ),
+      submitter: { firstName, lastName: familyName, email, phone: phoneNumber },
+    });
 
     return NextResponse.json(
       { message: "Application submitted successfully" },
       { status: 200 }
     );
   } catch (error) {
-    console.error("Error sending email:", error);
+    console.error("Error sending career application notification:", error);
     return NextResponse.json(
       { error: "Failed to send application" },
       { status: 500 }
